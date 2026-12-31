@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f3fa">
+    <meta name="description" content="Review bank transactions privately, organize spending, and explore clear financial summaries with MoneyTrail.">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta property="og:title" content="MoneyTrail — A clearer picture of your money">
+    <meta property="og:description" content="A private, local-first space to review transactions and understand your spending.">
+    <title>MoneyTrail — A clearer picture of your money</title>
+    <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+    <link rel="stylesheet" href="/static/app.css">
+    <script defer src="/static/echarts.min.js"></script>
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="MoneyTrail home">
+          <img class="brand-mark" src="/static/logo.svg" alt="" width="36" height="36">
+          <span class="brand-name">moneytrail</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Main navigation">
+          <span class="privacy-indicator"><span></span> Private workspace</span>
+          <button class="button button-secondary" id="clear-button" type="button" hidden>Clear &amp; start again</button>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle light and dark themes">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <main id="main-content">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> PRIVATE MONEY ANALYSIS</p>
+            <h1 id="page-title">A clearer picture<br><span>of your money.</span></h1>
+            <p class="hero-description">Turn a bank statement into a story you can understand — reviewed, organized, and kept on this device.</p>
+          </div>
+          <div class="flow-art" aria-hidden="true">
+            <div class="flow-orbit orbit-one"></div>
+            <div class="flow-orbit orbit-two"></div>
+            <div class="flow-orbit orbit-three"></div>
+            <div class="flow-core"><span>₹</span></div>
+            <span class="flow-node node-one">↗</span>
+            <span class="flow-node node-two">↘</span>
+            <span class="flow-node node-three">·</span>
+          </div>
+          <ol class="journey" aria-label="Analysis steps">
+            <li class="journey-active" aria-current="step" aria-busy="false"><span>01</span> Upload</li>
+            <li><span>02</span> Review</li>
+            <li><span>03</span> Understand</li>
+            <li><span>04</span> Take away</li>
+          </ol>
+        </section>
+
+        <section class="upload-card panel" aria-labelledby="upload-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">START HERE</p>
+              <h2 id="upload-heading">Start with a statement</h2>
+            </div>
+            <span class="file-badge">CSV · XLS · XLSX · PDF</span>
+          </div>
+          <div class="upload-layout">
+            <form id="upload-form">
+              <label class="drop-zone" id="drop-zone" for="statement-file">
+                <input id="statement-file" name="statement" type="file" accept=".csv,.xls,.xlsx,.pdf">
+                <span class="upload-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="drop-title" id="file-label">Drop your statement here</span>
+                <span class="drop-subtitle">or <span class="browse-link">browse files</span> from your device</span>
+                <span class="file-limit">Up to 20 MB · Your file is not saved</span>
+              </label>
+              <div class="upload-options">
+                <label class="password-label" id="password-wrap" hidden>
+                  <span>PDF password <span class="optional-label">if protected</span></span>
+                  <input id="pdf-password" type="password" autocomplete="off" placeholder="Enter password for this scan">
+                </label>
+                <button class="button button-primary" id="scan-button" type="submit">
+                  Scan statement <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </form>
+            <aside class="upload-aside" aria-label="What MoneyTrail does with your statement">
+              <span class="aside-symbol" aria-hidden="true">✳</span>
+              <p class="eyebrow">A SIMPLE, PRIVATE FLOW</p>
+              <h3>From statement to signal.</h3>
+              <ol class="upload-steps">
+                <li><span>01</span><div><strong>Read</strong><small>Dates, details, and balances</small></div></li>
+                <li><span>02</span><div><strong>Review</strong><small>Confirm anything uncertain</small></div></li>
+                <li><span>03</span><div><strong>Understand</strong><small>See patterns across time</small></div></li>
+              </ol>
+            </aside>
+          </div>
+          <div class="scan-status" id="scan-status" role="status" aria-live="polite" hidden></div>
+          <p class="privacy-note"><span aria-hidden="true">◎</span> Processed in memory. No database, browser storage, analytics, or upload logs.</p>
+        </section>
+
+        <div id="workspace" hidden>
+          <section class="section-block review-section" id="review" aria-labelledby="review-heading">
+            <div class="section-heading section-heading-spread">
+              <div>
+                <p class="eyebrow">STEP 02 · MAKE IT YOURS</p>
+                <h2 id="review-heading">Transaction review</h2>
+                <p class="section-description" id="review-summary">Review suggested categories and correct anything that needs a second look.</p>
+              </div>
+              <span class="review-count" id="review-count">0 need a look</span>
+            </div>
+            <div class="notice-row" id="statement-notice"></div>
+            <div class="review-toolbar">
+              <label class="search-field">
+                <span class="sr-only">Search transactions</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <input id="transaction-search" type="search" placeholder="Search merchant or description">
+              </label>
+              <label class="filter-field">
+                <span class="sr-only">Filter by category</span>
+                <select id="category-filter"><option value="">All categories</option></select>
+              </label>
+              <label class="filter-field">
+                <span class="sr-only">Sort transactions</span>
+                <select id="transaction-sort">
+                  <option value="date-asc">Oldest first</option>
+                  <option value="date-desc">Newest first</option>
+                  <option value="amount-desc">Largest amount</option>
+                  <option value="category">Category</option>
+                </select>
+              </label>
+            </div>
+            <div class="table-card panel">
+              <div class="table-scroll">
+                <table class="transaction-table">
+                  <caption class="sr-only">Parsed transactions with editable MoneyTrail categories</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date &amp; time</th>
+                      <th scope="col">Description</th>
+                      <th scope="col">Category</th>
+                      <th scope="col" class="number-cell">Debit</th>
+                      <th scope="col" class="number-cell">Credit</th>
+                      <th scope="col" class="number-cell">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transaction-rows"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="empty-transactions" hidden>No transactions match these filters.</div>
+            </div>
+            <p class="correction-note">Changing a label updates matching payees in this upload only; it never retrains the model.</p>
+            <details class="skipped-details" id="skipped-details" hidden>
+              <summary>Unreadable rows <span id="skipped-count"></span></summary>
+              <div class="skipped-list" id="skipped-list"></div>
+            </details>
+          </section>
+
+          <section class="section-block analysis-section" id="master-analysis" aria-labelledby="analysis-heading">
+            <div class="section-heading section-heading-spread">
+              <div>
+                <p class="eyebrow">STEP 03 · SEE THE WHOLE PICTURE</p>
+                <h2 id="analysis-heading">MasterAnalysis</h2>
+                <p class="section-description" id="analysis-subtitle">A closer look at the selected period.</p>
+              </div>
+              <div class="duration-control">
+                <label for="duration-select">Duration</label>
+                <select id="duration-select">
+                  <option>Day</option>
+                  <option>Week</option>
+                  <option selected>Month</option>
+                  <option>Year</option>
+                  <option>Custom</option>
+                </select>
+                <button class="period-step" id="previous-period" type="button" aria-label="Previous period" title="Previous period" disabled>&lt;</button>
+                <label class="sr-only" for="anchor-date">Choose a date</label>
+                <input id="anchor-date" type="date">
+                <button class="period-step" id="next-period" type="button" aria-label="Next period" title="Next period" disabled>&gt;</button>
+              </div>
+            </div>
+            <div class="custom-dates" id="custom-dates" hidden>
+              <label>From <input id="custom-start" type="date"></label>
+              <label>To <input id="custom-end" type="date"></label>
+            </div>
+            <div class="metrics-grid" id="metrics-grid">
+              <article class="metric-card metric-primary panel">
+                <span class="metric-label">Total spent</span>
+                <strong class="metric-value" id="metric-spent">₹0</strong>
+                <span class="metric-foot">Eligible debits · investments included</span>
+                <span class="metric-decor" aria-hidden="true">↗</span>
+              </article>
+              <article class="metric-card panel">
+                <span class="metric-label">Total received</span>
+                <strong class="metric-value" id="metric-received">₹0</strong>
+                <span class="metric-foot">Credits · own transfers excluded</span>
+              </article>
+              <article class="metric-card panel">
+                <span class="metric-label">Net flow</span>
+                <strong class="metric-value" id="metric-net">₹0</strong>
+                <span class="metric-foot">Received minus spent</span>
+              </article>
+              <article class="metric-card panel">
+                <span class="metric-label">Top category</span>
+                <strong class="metric-value metric-text" id="metric-top-category">—</strong>
+                <span class="metric-foot">By eligible debit spend</span>
+              </article>
+              <article class="metric-card metric-review panel">
+                <span class="metric-label">Needs review</span>
+                <strong class="metric-value" id="metric-review">0</strong>
+                <span class="metric-foot">Predictions to check</span>
+              </article>
+            </div>
+            <div class="chart-grid">
+              <article class="chart-card panel">
+                <div class="chart-heading"><div><span class="chart-kicker">SPENDING MIX</span><h3>Where it goes</h3></div></div>
+                <div class="chart-box" id="category-donut" role="img" aria-label="Donut chart showing spending by category"></div>
+              </article>
+              <article class="chart-card panel">
+                <div class="chart-heading"><div><span class="chart-kicker">CATEGORY BREAKDOWN</span><h3>Spending by category</h3></div></div>
+                <div class="chart-box chart-tall" id="category-bars" role="img" aria-label="Bar chart showing spending by category"></div>
+              </article>
+              <article class="chart-card panel chart-wide">
+                <div class="chart-heading"><div><span class="chart-kicker">OVER TIME</span><h3>Spending trend</h3></div></div>
+                <div class="chart-box" id="spending-trend" role="img" aria-label="Line chart showing the spending trend"></div>
+              </article>
+              <article class="chart-card panel chart-wide">
+                <div class="chart-heading"><div><span class="chart-kicker">MONEY IN &amp; OUT</span><h3>Credits, debits &amp; investments</h3></div></div>
+                <div class="chart-box" id="cash-flow-chart" role="img" aria-label="Grouped bar chart comparing credits, debits and investments"></div>
+              </article>
+            </div>
+            <article class="category-expense-card panel" aria-labelledby="category-expense-heading">
+              <div class="category-expense-header">
+                <div>
+                  <span class="chart-kicker">SPENDING BREAKDOWN</span>
+                  <h3 id="category-expense-heading">Expenses by category</h3>
+                  <p class="category-expense-description">Counts and shares include eligible debit transactions for the selected duration. Select a category to review its transactions.</p>
+                </div>
+                <span class="category-expense-period" id="category-expense-period"></span>
+              </div>
+              <ol class="category-expense-list" id="category-expenses" aria-label="Expenses by category"></ol>
+            </article>
+          </section>
+
+          <section class="section-block download-section" id="downloads" aria-labelledby="download-heading">
+            <div class="download-card panel">
+              <div>
+                <p class="eyebrow">STEP 04 · KEEP WHAT HELPS</p>
+                <h2 id="download-heading">Take your clarity with you</h2>
+                <p class="section-description">Date-ordered exports for this analysis period. Excel includes summary sheets and charts.</p>
+              </div>
+              <div class="download-actions">
+                <button class="button button-secondary download-button" data-format="csv" type="button">CSV</button>
+                <button class="button button-secondary download-button" data-format="xls" type="button">XLS</button>
+                <button class="button button-secondary download-button" data-format="xlsx" type="button">Excel summary</button>
+                <button class="button button-primary download-button" data-format="pdf" type="button">PDF report <span aria-hidden="true">↓</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>MoneyTrail <span aria-hidden="true">·</span> A calmer view of your money</span>
+        <span>Private by design. Clear when you are.</span>
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+# Python environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Private statements, datasets, and generated reports
+/assets/**
+!/assets/.gitkeep
+/data/**
+!/data/.gitkeep
+/results/
+**/real_dev.csv
+**/real_test.csv
+**/my_labelled.csv
+
+# Locally downloaded model weights and trained artifacts
+/models/*
+!/models/.gitkeep
+*.joblib
+*.safetensors
+
+# Local secrets and editor files
+.env
+.env.*
+!.env.example
+.vscode/
+.streamlit/secrets.toml
