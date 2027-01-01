@@ -336,3 +336,10 @@
 - Kept prior log entries historically accurate. The GitHub repository slug
   was subsequently renamed to `mflowfin`, and its homepage now points to
   `https://mflowfin.vercel.app/`.
+
+## 2027-01-01 README and demo captures
+
+- Rewrote the README with the live app and repository links, feature overview,
+  Windows/macOS/Linux setup, CLI use, privacy notes, and tests.
+- Added a fictional demo statement and four desktop screenshots. Each PNG is
+  fixed at 1440x900 and contains only synthetic transactions.

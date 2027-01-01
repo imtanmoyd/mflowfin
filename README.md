@@ -1,110 +1,95 @@
 # mflowfin
 
-mflowfin is a UPI and bank-statement categorizer. Use the hosted app or run
-it on your own computer to review transactions, understand spending by category
-and period, and export reports. Categorization uses built-in rules and
-merchant matching; no machine-learning model download is needed.
+**A clearer picture of your money.** mflowfin turns UPI and bank statements
+into categorized transactions, spending summaries, and downloadable reports.
 
-**Live site:** [mflowfin.vercel.app](https://mflowfin.vercel.app/)
+<p align="center">
+  <a href="https://mflowfin.vercel.app/"><strong>Open the live app</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/imtanmoyd/mflowfin">View the source on GitHub</a>
+</p>
 
-The hosted site runs its Python backend on Vercel. Statements uploaded there
-are sent to that service for processing. If you need the statement to stay on
-your own computer, follow the local setup instructions below instead.
+Screenshots below are fixed **1440x900 desktop captures** made with the
+included **synthetic demo statement**. All names, dates, balances, and
+transactions in the demo are fictional.
+
+## Screenshots
+
+### Start (local mode)
+
+![mflowfin start page](docs/screenshots/01-home.png)
+
+### Review and categorize transactions
+
+![Transaction review with editable categories and statement checks](docs/screenshots/02-review.png)
+
+### Understand spending
+
+![MasterAnalysis summary showing spending, income, net flow, and investments](docs/screenshots/03-analysis.png)
+
+![Spending mix, category comparison, trends, and cash flow charts](docs/screenshots/04-charts.png)
+
+## Try the demo
+
+1. Open the [live app](https://mflowfin.vercel.app/).
+2. Download [the synthetic demo statement](docs/demo-statement.csv).
+3. Upload it and select **Scan statement**.
+4. Review the suggested categories, then explore **MasterAnalysis** and the
+   CSV, XLS, Excel, and PDF export buttons.
+
+The sample covers three months and includes everyday purchases, income,
+investments, and an own-account transfer. It is safe to use for a walkthrough;
+do not upload a real statement if you do not want it sent to the hosted service.
 
 ## What it does
 
-- Reads CSV, XLS, XLSX, and text-based PDF statements (including password-
-  protected PDFs when you provide the password).
-- Finds statement columns, parses transactions, reports skipped rows, and
-  checks printed totals and balances where the statement provides them.
-- Categorizes transactions using clear transaction rules and merchant
-  matching. Unknown transactions default to Miscellaneous; review and edit
-  labels to correct payees in the current upload.
-- Shows period-based spending, category shares, charts, cash flow, trends,
-  top merchants, largest expenses, and rising-category alerts.
-- Exports the reviewed transactions and analysis as CSV, XLS, XLSX, or PDF.
+- Reads CSV, XLS, XLSX, and text-based PDF statements, including password-
+  protected PDFs when you provide the password.
+- Detects common bank-statement columns, parses transactions, reports skipped
+  rows, and checks totals or running balances when the statement provides them.
+- Suggests categories using transaction rules and merchant matching. Review
+  and edit labels; corrections apply only to matching payees in the current
+  upload and are not retained or used to retrain a model.
+- Filters, searches, sorts, and reviews transactions.
+- Summarizes spending by day, week, month, year, or custom date range, with
+  charts for categories, trends, and cash flow.
+- Flags categories that rise by more than 20% and Rs 500 over the average of
+  the previous three comparable periods, when enough history is available.
+- Includes eligible investment debits in spending; income and own-account
+  transfers are not counted as spending.
+- Exports reviewed transactions and analysis as CSV, XLS, XLSX, or PDF.
 
-The app's categories are Food & Dining, Groceries, Shopping, Transport &
-Travel, Bills & Utilities, Rent & EMI, Health, Education, Entertainment,
-Personal Care, Investments, Insurance, Cash Withdrawal, Miscellaneous, Income,
-and Self Transfer. Income and Self Transfer are not counted as spending.
+Categories include Food & Dining, Groceries, Shopping, Transport & Travel,
+Bills & Utilities, Rent & EMI, Health, Education, Entertainment, Personal Care,
+Investments, Insurance, Cash Withdrawal, Miscellaneous, Income, and Self
+Transfer. Unknown debits default to Miscellaneous so they can be reviewed.
 
-## Requirements
+## Run locally
 
-- Python 3.11 (64-bit recommended)
-- Git
-- Internet access for the initial Python package installation
-- Disk space for Python packages
+Python 3.11 and Git are required. Local mode binds to `127.0.0.1`.
 
-The instructions below assume Windows PowerShell first. macOS/Linux commands
-are included afterward.
-
-## Install and run on Windows
-
-### 1. Install Python and Git
-
-Install Python 3.11 and Git if they are not already installed. Open a new
-PowerShell window and confirm Python is available:
-
-```powershell
-py -3.11 --version
-git --version
-```
-
-### 2. Clone the repository and create a virtual environment
+### Windows PowerShell
 
 ```powershell
 git clone https://github.com/imtanmoyd/mflowfin.git
 cd mflowfin
 py -3.11 -m venv .venv
-```
-
-You do not have to activate the virtual environment; the commands below call
-its Python executable directly. This also avoids PowerShell script execution
-policy issues.
-
-### 3. Install dependencies
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-This installs the pinned application dependencies. Categorization uses built-
-in rules and merchant matching; there are no model files to download.
+Open **http://127.0.0.1:8000**. Leave the terminal running while you use the
+app; press `Ctrl+C` to stop it. The commands use the virtual environment
+directly, so activation is optional.
 
-To install the test tools as well, use:
+To install test dependencies too:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-### 4. Start mflowfin
-
-From the repository root:
-
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
-
-Open **http://127.0.0.1:8000** in your browser. Keep the terminal window open
-while using the app; press `Ctrl+C` there to stop the server.
-
-### Optional: activate the environment
-
-If you prefer activating the environment, use:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python app.py
-```
-
-If PowerShell blocks activation, use the direct `.venv\Scripts\python.exe`
-commands above instead.
-
-## macOS and Linux
-
-Install Python 3.11 and Git, then run these commands from a terminal:
+### macOS and Linux
 
 ```bash
 git clone https://github.com/imtanmoyd/mflowfin.git
@@ -116,108 +101,61 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open **http://127.0.0.1:8000**. Stop the server with `Ctrl+C`.
+Then open **http://127.0.0.1:8000**. Stop the server with `Ctrl+C`.
 
-## Using the app
+## Command line
 
-1. Choose a CSV, XLS, XLSX, or text-based PDF statement (maximum 20 MB).
-2. Enter the PDF password if the PDF is protected.
-3. Scan the statement and review the parsed transactions and suggested labels.
-4. Search, filter, sort, or edit a category. A correction applies to matching
-   payees in the current upload only; corrections are discarded when the
-   session ends.
-5. Select a period in MasterAnalysis to review spending and comparisons.
-6. Download the reviewed result or report in CSV, XLS, XLSX, or PDF format.
-7. Use **Clear & start again** to remove the current in-memory review session.
+Run these commands from the repository root.
 
-Image-only/scanned PDFs are not supported; the PDF must contain extractable
-text and tables. If a statement's layout is unusual, check the skipped-row
-details and compare the displayed statement checks with the original statement.
-
-## Privacy and local operation
-
-- **Local run:** the app binds to `127.0.0.1`; statements are processed on the
-  computer running it. Uploads and corrections remain in process memory, are
-  not saved to a database or temporary upload files, and sessions expire
-  after 30 minutes of inactivity or when the server stops.
-- **Hosted site:** uploading a statement transmits it to the Vercel-hosted
-  backend. The application processes uploads in memory, does not save them
-  to a database or temporary upload files, and disables application-level
-  HTTP access logging. The hosted service is not on your own computer; use the
-  local run if that matters for your statement's privacy.
-- The application limits uploads to 20 MB and does not use analytics or
-  tracking cookies. Do not expose a self-hosted server to a public network
-  without suitable authentication and a privacy review.
-- Do not commit bank statements, labelled personal data, or generated reports.
-  `.gitignore` excludes local data and outputs.
-
-## Command-line tools
-
-Run commands from the repository root using the virtual environment's Python.
-
-### Categorize a statement
+Categorize a statement and write the generated files under the ignored
+`results/` directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -m mflowfin.predict --file "C:\path\to\statement.pdf"
 ```
 
-The command accepts CSV, XLS, XLSX, and text-based PDF, categorizes using the
-same rule-based logic as the web app, and writes generated files under the
-ignored `results/` directory. See all options with:
+See all options, or parse a file without assigning categories:
 
 ```powershell
 .\.venv\Scripts\python.exe -m mflowfin.predict --help
-```
-
-To parse and export the statement without assigning categories:
-
-```powershell
 .\.venv\Scripts\python.exe -m mflowfin.predict --file "C:\path\to\statement.csv" --parse-only
 ```
 
+## Privacy and file handling
+
+- **Local mode:** statement processing runs on your computer. Uploads and
+  corrections are held in process memory, not written to an application
+  database or temporary upload file. Sessions expire after 30 minutes of
+  inactivity or when the server stops.
+- **Hosted app:** a statement is transmitted to the Vercel-hosted backend for
+  processing. The application does not persist uploaded statements to a
+  database or temporary upload file. Use local mode if the statement must stay
+  on your own computer.
+- Uploads are limited to 20 MB. Image-only or scanned PDFs are not supported;
+  the PDF needs extractable text.
+- Do not commit bank statements, personal labelled data, or generated reports.
+  The repository's `.gitignore` excludes local data and outputs.
+
 ## Tests
 
-Install the test dependencies and run the suite from the repository root:
+Install test tools and run the suite:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-## Troubleshooting
-
-**`ModuleNotFoundError`**
-
-- Install dependencies using the virtual environment's Python:
-  `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
-- Make sure you are running commands from the cloned `mflowfin` directory.
-
-**Port 8000 is already in use**
-
-Stop the other local server, or launch on another port:
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn mflowfin.web:app --host 127.0.0.1 --port 8001 --access-log false
-```
-
-Then open **http://127.0.0.1:8001**.
-
-**A PDF is rejected or has no readable rows**
-
-- Confirm it is a text-based PDF rather than a scan/image-only PDF.
-- Enter the correct password if encrypted.
-- Check that the statement includes transaction dates, descriptions, and
-  debit/credit amounts in a layout the parser can recognize.
-
 ## Repository layout
 
 ```text
 app.py                  Local web-server entry point
-mflowfin/               Parser, categorizer, analysis, reports, and CLI tools
+mflowfin/               Statement parser, categorizer, analysis, reports, and CLI
 static/                 Web interface, styles, logo, and local chart library
 tests/                  Parser, categorization, and analysis tests
-requirements.txt        Pinned Python dependencies
+docs/demo-statement.csv Fictional statement for safely trying the app
+docs/screenshots/       README screenshots captured with synthetic demo data
+requirements.txt        Application dependencies
 requirements-dev.txt    Test dependencies
-results/                Generated outputs; not committed
+results/                Generated outputs (ignored by Git)
 ailogs/                 Project change and maintenance logs
 ```
