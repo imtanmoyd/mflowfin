@@ -1,10 +1,10 @@
 import uvicorn
 
-from moneytrail.web import app
+from mflowfin.web import app
 
 
 if __name__ == "__main__":
-    print("MoneyTrail is ready at http://127.0.0.1:8000")
+    print("mflowfin is ready at http://127.0.0.1:8000")
     uvicorn.run(
         app,
         host="127.0.0.1",

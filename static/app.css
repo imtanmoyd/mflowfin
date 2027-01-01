@@ -56,7 +56,13 @@ body {
   border-radius: 9px;
   box-shadow: 0 8px 18px rgba(108, 92, 231, 0.28);
 }
-.brand-name { font-size: 17px; font-weight: 760; letter-spacing: -0.06em; }
+.brand-name {
+  font-family: "Avenir Next", "Segoe UI Variable", "Trebuchet MS", ui-sans-serif, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+.brand-name::first-letter { color: var(--accent); }
 .topbar-nav { display: flex; align-items: center; gap: 16px; }
 
 .privacy-indicator {

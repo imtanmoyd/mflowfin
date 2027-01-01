@@ -269,7 +269,7 @@ def build_master_analysis_workbook(
     workbook = Workbook()
     analysis = workbook.active
     analysis.title = "MasterAnalysis"
-    analysis["A1"] = "MoneyTrail MasterAnalysis"
+    analysis["A1"] = "mflowfin MasterAnalysis"
     analysis["A1"].font = Font(size=18, bold=True, color="17365D")
     analysis["A2"] = "Selected duration"
     analysis["B2"] = f"{start_date.isoformat()} to {end_date.isoformat()}"

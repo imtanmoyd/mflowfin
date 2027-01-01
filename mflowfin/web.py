@@ -84,7 +84,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="MoneyTrail",
+    title="mflowfin",
     description="Private, local-first bank statement review and analysis.",
     docs_url=None,
     redoc_url=None,
@@ -261,7 +261,7 @@ async def get_session(session_id: str):
 @app.post("/api/session/{session_id}/label")
 async def edit_label(session_id: str, edit: LabelEdit):
     if edit.category not in CATEGORIES:
-        raise HTTPException(status_code=422, detail="Choose one of the MoneyTrail categories.")
+        raise HTTPException(status_code=422, detail="Choose a category from the mflowfin list.")
     session = _session(session_id)
     matching = session.transactions.index[
         session.transactions["source_row"].eq(edit.source_row)
@@ -458,7 +458,7 @@ async def download_report(
     data, transactions, summary, flows = _analysis_data(session, selection)
     start_text = selection.start.strftime("%Y%m%d")
     end_text = selection.end.strftime("%Y%m%d")
-    base_name = f"MoneyTrail_{start_text}_{end_text}"
+    base_name = f"mflowfin_{start_text}_{end_text}"
 
     if file_format == "csv":
         contents = _csv_bytes(sort_transactions_chronologically(transactions))

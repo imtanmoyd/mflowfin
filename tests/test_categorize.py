@@ -1,6 +1,6 @@
 import pandas as pd
 
-from moneytrail.categorize import categorize_transactions
+from mflowfin.categorize import categorize_transactions
 
 
 def frame(*descriptions):

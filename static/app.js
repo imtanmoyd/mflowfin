@@ -373,7 +373,7 @@
     } catch (error) {
       const message =
         error instanceof TypeError && error.message.toLowerCase().includes("fetch")
-          ? "Can't reach MoneyTrail's local service. Start it in the project folder with `\\.venv\\Scripts\\python.exe app.py`, then refresh and choose your statement again. Your file wasn't scanned."
+          ? "Can't reach mflowfin's local service. Start it in the project folder with `\\.venv\\Scripts\\python.exe app.py`, then refresh and choose your statement again. Your file wasn't scanned."
           : error.message || "The statement could not be scanned.";
       setScanStatus(message, false, true);
       setJourney(0);
@@ -846,7 +846,7 @@
       const link = document.createElement("a");
       const url = URL.createObjectURL(blob);
       link.href = url;
-      link.download = `MoneyTrail_${dataDate("start")}_${dataDate("end")}.${format}`;
+      link.download = `mflowfin_${dataDate("start")}_${dataDate("end")}.${format}`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast(`${format.toUpperCase()} report is ready.`);

@@ -1,6 +1,6 @@
-# MoneyTrail
+# mflowfin
 
-MoneyTrail is a UPI and bank-statement categorizer. Use the hosted app or run
+mflowfin is a UPI and bank-statement categorizer. Use the hosted app or run
 it on your own computer to review transactions, understand spending by category
 and period, and export reports. Categorization uses built-in rules and
 merchant matching; no machine-learning model download is needed.
@@ -54,8 +54,8 @@ git --version
 ### 2. Clone the repository and create a virtual environment
 
 ```powershell
-git clone https://github.com/imtanmoyd/moneytrail_app.git
-cd moneytrail_app
+git clone https://github.com/imtanmoyd/mflowfin.git
+cd mflowfin
 py -3.11 -m venv .venv
 ```
 
@@ -79,7 +79,7 @@ To install the test tools as well, use:
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-### 4. Start MoneyTrail
+### 4. Start mflowfin
 
 From the repository root:
 
@@ -107,8 +107,8 @@ commands above instead.
 Install Python 3.11 and Git, then run these commands from a terminal:
 
 ```bash
-git clone https://github.com/imtanmoyd/moneytrail_app.git
-cd moneytrail_app
+git clone https://github.com/imtanmoyd/mflowfin.git
+cd mflowfin
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -158,7 +158,7 @@ Run commands from the repository root using the virtual environment's Python.
 ### Categorize a statement
 
 ```powershell
-.\.venv\Scripts\python.exe -m moneytrail.predict --file "C:\path\to\statement.pdf"
+.\.venv\Scripts\python.exe -m mflowfin.predict --file "C:\path\to\statement.pdf"
 ```
 
 The command accepts CSV, XLS, XLSX, and text-based PDF, categorizes using the
@@ -166,13 +166,13 @@ same rule-based logic as the web app, and writes generated files under the
 ignored `results/` directory. See all options with:
 
 ```powershell
-.\.venv\Scripts\python.exe -m moneytrail.predict --help
+.\.venv\Scripts\python.exe -m mflowfin.predict --help
 ```
 
 To parse and export the statement without assigning categories:
 
 ```powershell
-.\.venv\Scripts\python.exe -m moneytrail.predict --file "C:\path\to\statement.csv" --parse-only
+.\.venv\Scripts\python.exe -m mflowfin.predict --file "C:\path\to\statement.csv" --parse-only
 ```
 
 ## Tests
@@ -190,14 +190,14 @@ Install the test dependencies and run the suite from the repository root:
 
 - Install dependencies using the virtual environment's Python:
   `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
-- Make sure you are running commands from the cloned `moneytrail_app` directory.
+- Make sure you are running commands from the cloned `mflowfin` directory.
 
 **Port 8000 is already in use**
 
 Stop the other local server, or launch on another port:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn moneytrail.web:app --host 127.0.0.1 --port 8001 --access-log false
+.\.venv\Scripts\python.exe -m uvicorn mflowfin.web:app --host 127.0.0.1 --port 8001 --access-log false
 ```
 
 Then open **http://127.0.0.1:8001**.
@@ -213,7 +213,7 @@ Then open **http://127.0.0.1:8001**.
 
 ```text
 app.py                  Local web-server entry point
-moneytrail/             Parser, categorizer, analysis, reports, and CLI tools
+mflowfin/               Parser, categorizer, analysis, reports, and CLI tools
 static/                 Web interface, styles, logo, and local chart library
 tests/                  Parser, categorization, and analysis tests
 requirements.txt        Pinned Python dependencies

@@ -6,7 +6,7 @@ import pandas as pd
 import pdfplumber
 from openpyxl import load_workbook
 
-from moneytrail.analysis import (
+from mflowfin.analysis import (
     build_master_analysis_workbook,
     cash_flow_breakdown,
     category_spending_summary,
@@ -14,7 +14,7 @@ from moneytrail.analysis import (
     period_bounds,
     rising_categories_for_period,
 )
-from moneytrail.report import build_master_analysis_pdf
+from mflowfin.report import build_master_analysis_pdf
 
 
 class MasterAnalysisTests(unittest.TestCase):
@@ -227,7 +227,7 @@ class MasterAnalysisTests(unittest.TestCase):
         with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
             text = "\n".join(page.extract_text() or "" for page in pdf.pages)
 
-        self.assertIn("MoneyTrail MasterAnalysis", text)
+        self.assertIn("mflowfin MasterAnalysis", text)
         self.assertIn("Raw parsed totals", text)
         self.assertIn("Debit ₹850.00", text)
         self.assertIn("Credit ₹1,050.00", text)

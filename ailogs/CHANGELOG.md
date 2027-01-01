@@ -1,4 +1,4 @@
-# MoneyTrail change log
+# mflowfin change log
 
 ## 2026-12-31
 
@@ -326,3 +326,13 @@
   the user's own computer.
 - Updated the README live-site link to `https://mflowfin.vercel.app/` after
   verifying that the new deployment responds.
+
+## 2027-01-01 mflowfin rebrand
+
+- Rebranded the active application, backend metadata, analysis exports,
+  report filenames, CLI commands, and Python package as `mflowfin`.
+- Updated the site wordmark and local font styling to a heavier, more
+  characterful system-font stack; no external font service was added.
+- Kept prior log entries historically accurate. The GitHub repository slug
+  was subsequently renamed to `mflowfin`, and its homepage now points to
+  `https://mflowfin.vercel.app/`.

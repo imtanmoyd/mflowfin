@@ -13,16 +13,16 @@ from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
-from moneytrail.categorize import categorize_transactions
-from moneytrail.parser import parse_statement, statement_checks
-from moneytrail.predict import (
+from mflowfin.categorize import categorize_transactions
+from mflowfin.parser import parse_statement, statement_checks
+from mflowfin.predict import (
     category_spending_alerts,
     dataset_fingerprint,
     dataset_similarity,
     has_three_month_history,
     narration_match_ratio,
 )
-from moneytrail.report import (
+from mflowfin.report import (
     OUTPUT_BASENAMES,
     SORTED_TRANSACTIONS_BASENAME,
     UNCLASSIFIED_OUTPUT_BASENAMES,
@@ -228,10 +228,10 @@ class StatementParserTests(unittest.TestCase):
             self.assertEqual({path.name for path in paths}, set(OUTPUT_BASENAMES))
             csv_result = pd.read_csv(output_directory / paths[0].name)
             xls_sheet = xlrd.open_workbook(
-                output_directory / "moneytrail_categorized_transactions.xls"
+                output_directory / "mflowfin_categorized_transactions.xls"
             ).sheet_by_index(0)
             pdf_result = (
-                output_directory / "moneytrail_categorized_report.pdf"
+                output_directory / "mflowfin_categorized_report.pdf"
             ).read_bytes()
             self.assertEqual(len(csv_result), 3)
             self.assertTrue(pd.to_datetime(csv_result["date"]).is_monotonic_increasing)

@@ -24,16 +24,16 @@ from .parser import StatementResult, statement_checks
 
 
 OUTPUT_BASENAMES = (
-    "moneytrail_categorized_transactions.csv",
-    "moneytrail_categorized_transactions.xls",
-    "moneytrail_categorized_report.pdf",
+    "mflowfin_categorized_transactions.csv",
+    "mflowfin_categorized_transactions.xls",
+    "mflowfin_categorized_report.pdf",
 )
 UNCLASSIFIED_OUTPUT_BASENAMES = (
-    "moneytrail_unclassified_transactions.csv",
-    "moneytrail_unclassified_transactions.xls",
-    "moneytrail_unclassified_report.pdf",
+    "mflowfin_unclassified_transactions.csv",
+    "mflowfin_unclassified_transactions.xls",
+    "mflowfin_unclassified_report.pdf",
 )
-SORTED_TRANSACTIONS_BASENAME = "moneytrail_transactions_sorted_by_date.csv"
+SORTED_TRANSACTIONS_BASENAME = "mflowfin_transactions_sorted_by_date.csv"
 
 
 def sort_transactions_chronologically(transactions: pd.DataFrame) -> pd.DataFrame:
@@ -241,23 +241,23 @@ def _pdf_bytes(
         topMargin=10 * mm,
         bottomMargin=10 * mm,
         title=(
-            "MoneyTrail categorized statement"
+            "mflowfin categorized statement"
             if categorized
-            else "MoneyTrail parsed statement - not categorized"
+            else "mflowfin parsed statement - not categorized"
         ),
     )
     styles = getSampleStyleSheet()
     body_style = ParagraphStyle(
-        "MoneyTrailBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=7
+        "MFlowFinBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=7
     )
     heading_style = ParagraphStyle(
-        "MoneyTrailHeading", parent=styles["Heading2"], fontSize=9, spaceBefore=5
+        "MFlowFinHeading", parent=styles["Heading2"], fontSize=9, spaceBefore=5
     )
     story = [
         Paragraph(
-            "MoneyTrail categorized statement"
+            "mflowfin categorized statement"
             if categorized
-            else "MoneyTrail parsed statement - not categorized",
+            else "mflowfin parsed statement - not categorized",
             styles["Title"],
         ),
         Paragraph(f"Input format: {parse_result.source_format.upper()}", body_style),
@@ -510,10 +510,10 @@ def build_master_analysis_pdf(
     font_directory = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
     regular_font = font_directory / "DejaVuSans.ttf"
     bold_font = font_directory / "DejaVuSans-Bold.ttf"
-    if "MoneyTrailSans" not in pdfmetrics.getRegisteredFontNames():
-        pdfmetrics.registerFont(TTFont("MoneyTrailSans", str(regular_font)))
-    if "MoneyTrailSans-Bold" not in pdfmetrics.getRegisteredFontNames():
-        pdfmetrics.registerFont(TTFont("MoneyTrailSans-Bold", str(bold_font)))
+    if "MFlowFinSans" not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont("MFlowFinSans", str(regular_font)))
+    if "MFlowFinSans-Bold" not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont("MFlowFinSans-Bold", str(bold_font)))
 
     colors_by_category = {
         "Food & Dining": "#ef476f",
@@ -760,33 +760,33 @@ def build_master_analysis_pdf(
         rightMargin=11 * mm,
         topMargin=9 * mm,
         bottomMargin=13 * mm,
-        title="MoneyTrail MasterAnalysis",
-        author="MoneyTrail",
+        title="mflowfin MasterAnalysis",
+        author="mflowfin",
     )
     body_style = ParagraphStyle(
-        "MoneyTrailAnalysisBody",
-        fontName="MoneyTrailSans",
+        "MFlowFinAnalysisBody",
+        fontName="MFlowFinSans",
         fontSize=7.4,
         leading=9.2,
         textColor=colors.HexColor(ink),
     )
     small_style = ParagraphStyle(
-        "MoneyTrailAnalysisSmall",
+        "MFlowFinAnalysisSmall",
         parent=body_style,
         fontSize=6.6,
         leading=8.2,
         textColor=colors.HexColor(muted),
     )
     title_style = ParagraphStyle(
-        "MoneyTrailAnalysisTitle",
-        fontName="MoneyTrailSans-Bold",
+        "MFlowFinAnalysisTitle",
+        fontName="MFlowFinSans-Bold",
         fontSize=17,
         leading=19,
         textColor=colors.HexColor(ink),
     )
     section_style = ParagraphStyle(
-        "MoneyTrailAnalysisSection",
-        fontName="MoneyTrailSans-Bold",
+        "MFlowFinAnalysisSection",
+        fontName="MFlowFinSans-Bold",
         fontSize=11,
         leading=14,
         textColor=colors.HexColor(ink),
@@ -797,15 +797,15 @@ def build_master_analysis_pdf(
         canvas.setStrokeColor(colors.HexColor(line))
         canvas.setLineWidth(0.5)
         canvas.line(11 * mm, 9 * mm, landscape(A4)[0] - 11 * mm, 9 * mm)
-        canvas.setFont("MoneyTrailSans", 6.5)
+        canvas.setFont("MFlowFinSans", 6.5)
         canvas.setFillColor(colors.HexColor(muted))
-        canvas.drawString(11 * mm, 5 * mm, "MoneyTrail · Private statement analysis")
+        canvas.drawString(11 * mm, 5 * mm, "mflowfin · Private statement analysis")
         canvas.drawRightString(landscape(A4)[0] - 11 * mm, 5 * mm, f"Page {doc.page}")
         canvas.restoreState()
 
     logo = Image(BytesIO(logo_png()), width=13 * mm, height=13 * mm)
     title_block = [
-        Paragraph("MoneyTrail MasterAnalysis", title_style),
+        Paragraph("mflowfin MasterAnalysis", title_style),
         Paragraph(
             f"{start_date.isoformat()} — {end_date.isoformat()}",
             small_style,
@@ -1097,7 +1097,7 @@ def build_master_analysis_pdf(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(purple)),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "MoneyTrailSans-Bold"),
+                ("FONTNAME", (0, 0), (-1, 0), "MFlowFinSans-Bold"),
                 ("FONTSIZE", (0, 0), (-1, -1), 6.5),
                 ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor(line)),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),

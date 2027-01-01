@@ -223,7 +223,7 @@ def _output_directory(
 
 def main() -> None:
     argument_parser = argparse.ArgumentParser(
-        description="Parse and categorize a bank statement with MoneyTrail rules."
+        description="Parse and categorize a bank statement with mflowfin rules."
     )
     argument_parser.add_argument(
         "--file",
