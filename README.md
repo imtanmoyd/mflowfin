@@ -1,10 +1,15 @@
 # MoneyTrail
 
-MoneyTrail is a local-first UPI and bank-statement categorizer. Run it on your
-own computer to review transactions, understand spending by category and
-period, and export reports. The app uses local rules and merchant matching;
-it does not need a downloaded machine-learning model. GitHub Pages cannot run
-its Python parser or API.
+MoneyTrail is a UPI and bank-statement categorizer. Use the hosted app or run
+it on your own computer to review transactions, understand spending by category
+and period, and export reports. Categorization uses built-in rules and
+merchant matching; no machine-learning model download is needed.
+
+**Live site:** [mflowfin.vercel.app](https://mflowfin.vercel.app/)
+
+The hosted site runs its Python backend on Vercel. Statements uploaded there
+are sent to that service for processing. If you need the statement to stay on
+your own computer, follow the local setup instructions below instead.
 
 ## What it does
 
@@ -131,17 +136,18 @@ details and compare the displayed statement checks with the original statement.
 
 ## Privacy and local operation
 
-- The app binds to `127.0.0.1` by default, so it is available only on the
-  computer running it.
-- Uploaded statements and corrections are kept in process memory, not saved
-  to a database or temporary upload files. Sessions expire after 30 minutes
-  of inactivity and are cleared when the server stops.
-- The app limits uploads to 20 MB, disables HTTP access logging, and does not
-  use analytics or tracking cookies.
-- Categorization runs locally using built-in rules; there is no model download
-  or remote inference request. Do not expose the server to a public network
-  without adding suitable authentication and reviewing the privacy
-  implications.
+- **Local run:** the app binds to `127.0.0.1`; statements are processed on the
+  computer running it. Uploads and corrections remain in process memory, are
+  not saved to a database or temporary upload files, and sessions expire
+  after 30 minutes of inactivity or when the server stops.
+- **Hosted site:** uploading a statement transmits it to the Vercel-hosted
+  backend. The application processes uploads in memory, does not save them
+  to a database or temporary upload files, and disables application-level
+  HTTP access logging. The hosted service is not on your own computer; use the
+  local run if that matters for your statement's privacy.
+- The application limits uploads to 20 MB and does not use analytics or
+  tracking cookies. Do not expose a self-hosted server to a public network
+  without suitable authentication and a privacy review.
 - Do not commit bank statements, labelled personal data, or generated reports.
   `.gitignore` excludes local data and outputs.
 

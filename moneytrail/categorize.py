@@ -15,7 +15,7 @@ CATEGORIES = (
     "Miscellaneous", "Income", "Self Transfer",
 )
 SIMILARITY_THRESHOLD = 0.75
-NOT_SPENDING = {"Income", "Self Transfer", "Investments"}
+NOT_SPENDING = {"Income", "Self Transfer"}
 
 # Matched against the payee name only, so bank names ("Airtel Payments Bank") are ignored.
 _NAMES = {

@@ -306,3 +306,23 @@
 - Started the app with the fresh environment. The home page returned HTTP 200;
   a synthetic scan returned HTTP 200 with the expected category, and its
   in-memory session cleared successfully.
+
+## 2027-01-01 investment visibility in MasterAnalysis
+
+- Investment debits now count as eligible spending, so the selected-period
+  category breakdown, share chart, total-spent card, trend, and rising-category
+  comparison include them. The cash-flow chart still shows investments as a
+  separate series instead of adding them to its non-investment debit series.
+- Verified through a synthetic API scan that a ₹100 investment appears as
+  ₹100 in the Investments category and total spent, and as ₹100 only in the
+  separate investment flow. Cleared the in-memory test session afterward.
+- All 24 pytest tests pass; no files under `static/` were changed.
+
+## 2027-01-01 hosted site documentation
+
+- Verified the live Vercel homepage at `https://moneytrail-pied.vercel.app`.
+- Updated the root README with the hosted link and clarified that uploads to
+  the hosted backend are sent to Vercel; local operation keeps processing on
+  the user's own computer.
+- Updated the README live-site link to `https://mflowfin.vercel.app/` after
+  verifying that the new deployment responds.

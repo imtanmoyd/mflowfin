@@ -18,4 +18,4 @@ def test_rules_and_correction():
         "Transport & Travel"] + ["Miscellaneous"] * 3
     fixed = categorize_transactions(data, corrections={"indian cl": "Investments"})
     assert list(fixed["category"])[2:] == ["Investments"] * 2
-    assert not fixed["is_spending"].iloc[2]
+    assert fixed["is_spending"].iloc[2]
