@@ -1,6 +1,5 @@
 import math
 import secrets
-import threading
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -29,7 +28,7 @@ from .analysis import (
     period_bounds,
     rising_categories_for_period,
 )
-from .categorize import categorize_transactions, matches_payee_source, payee_key
+from .categorize import CATEGORIES, categorize_transactions, payee_key
 from .parser import StatementResult, parse_statement, statement_checks
 from .report import (
     _csv_bytes,
@@ -37,19 +36,15 @@ from .report import (
     build_master_analysis_pdf,
     sort_transactions_chronologically,
 )
-from .train import CATEGORIES
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = PROJECT_ROOT / "static"
-MODEL_DIR = PROJECT_ROOT / "models" / "indian-transaction-categorizer"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_SESSIONS = 8
 SESSION_IDLE_TTL_SECONDS = 30 * 60
 SUPPORTED_EXTENSIONS = {".csv", ".xls", ".xlsx", ".pdf"}
 _SESSIONS = {}
-_MODEL = None
-_MODEL_LOCK = threading.Lock()
 
 
 @dataclass
@@ -84,10 +79,8 @@ class AnalysisPayload(TypedDict):
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global _MODEL
     yield
     _SESSIONS.clear()
-    _MODEL = None
 
 
 app = FastAPI(
@@ -128,27 +121,6 @@ async def robots():
         iter([b"User-agent: *\nDisallow: /\n"]),
         media_type="text/plain",
     )
-
-
-def _load_model():
-    global _MODEL
-    with _MODEL_LOCK:
-        if _MODEL is None:
-            if not MODEL_DIR.is_dir():
-                raise HTTPException(
-                    status_code=503,
-                    detail=(
-                        "The local MoneyTrail model is missing. Place the downloaded "
-                        "SetFit model in models/indian-transaction-categorizer."
-                    ),
-                )
-            from setfit import SetFitModel
-
-            _MODEL = SetFitModel.from_pretrained(
-                str(MODEL_DIR),
-                local_files_only=True,
-            )
-    return _MODEL
 
 
 def _json_value(value):
@@ -269,12 +241,7 @@ async def scan_statement(request: Request):
     except (ValueError, OSError, UnicodeError, BadZipFile, InvalidFileException, xlrd.XLRDError, PDFSyntaxError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
 
-    model = await run_in_threadpool(_load_model)
-    classified = await run_in_threadpool(
-        categorize_transactions,
-        parse_result.transactions,
-        model,
-    )
+    classified = await run_in_threadpool(categorize_transactions, parse_result.transactions)
     session_id = secrets.token_urlsafe(24)
     session = ReviewSession(
         filename=filename,
@@ -305,30 +272,16 @@ async def edit_label(session_id: str, edit: LabelEdit):
     key = payee_key(session.transactions.at[position, "description"])
     if not key:
         key = f"source-row:{edit.source_row}"
+    session.corrections.pop(key, None)
     session.corrections[key] = edit.category
-
-    same_payee = session.transactions["description"].map(
-        lambda description: matches_payee_source(description, key)
+    previous = session.transactions.set_index("source_row")["category"]
+    session.transactions = categorize_transactions(
+        session.parsed_transactions, corrections=session.corrections
     )
-    if key.startswith("source-row:"):
-        same_payee = session.transactions["source_row"].eq(edit.source_row)
-    matching_count = int(same_payee.sum())
-    for row_index in session.transactions.index[same_payee]:
-        transaction_row = session.transactions.loc[row_index]
-        is_transfer = edit.category == "Self Transfer"
-        direction = str(transaction_row["direction"]).casefold()
-        session.transactions.at[row_index, "category"] = edit.category
-        session.transactions.at[row_index, "suggested_category"] = edit.category
-        session.transactions.at[row_index, "category_origin"] = "session correction"
-        session.transactions.at[row_index, "needs_review_reason"] = None
-        session.transactions.at[row_index, "prediction_confidence"] = 1.0
-        session.transactions.at[row_index, "needs_review"] = False
-        session.transactions.at[row_index, "own_account_transfer"] = is_transfer
-        session.transactions.at[row_index, "is_spending"] = (
-            direction == "debit"
-            and edit.category not in {"Income", "Self Transfer"}
-            and not is_transfer
-        )
+    current = session.transactions.set_index("source_row")["category"]
+    changed = current.ne(previous.reindex(current.index))
+    same_source = session.transactions["description"].map(payee_key).eq(key).to_numpy()
+    matching_count = int((changed.to_numpy() | same_source).sum()) or 1
     payload = _session_payload(session_id, session)
     payload["correction"] = {
         "category": edit.category,
@@ -398,20 +351,15 @@ def _analysis_data(
     summary = category_spending_summary(current)
     flows = cash_flow_breakdown(current)
     spending_total = float(current.loc[current["is_spending"], "debit"].sum())
-    received_rows = current.loc[
-        current["direction"].eq("credit")
-        & current["category"].ne("Self Transfer")
-        & ~current["own_account_transfer"].astype(bool)
-        & ~current["needs_review"].astype(bool)
-    ]
-    received_total = float(received_rows["credit"].sum())
+    received_total = float(current["credit"].sum())
+    debited_total = float(current["debit"].sum())
     top_category = (
         str(summary.iloc[0]["category"]) if not summary.empty else "No spending"
     )
     cards = {
         "total_spent": round(spending_total, 2),
         "total_received": round(received_total, 2),
-        "net_flow": round(received_total - spending_total, 2),
+        "net_flow": round(received_total - debited_total, 2),
         "top_category": top_category,
         "needs_review": int(current["needs_review"].sum()),
         "transaction_count": len(current),
@@ -431,26 +379,11 @@ def _analysis_data(
 
     flow_source = current.copy()
     flow_source["period"] = period_labels
-    flow_source["eligible_credit"] = np.where(
-        flow_source["direction"].eq("credit")
-        & flow_source["category"].ne("Self Transfer")
-        & ~flow_source["own_account_transfer"].astype(bool)
-        & ~flow_source["needs_review"].astype(bool),
-        flow_source["credit"],
-        0.0,
-    )
-    flow_source["eligible_debit"] = np.where(
-        flow_source["is_spending"]
-        & flow_source["category"].ne("Investments"),
-        flow_source["debit"],
-        0.0,
-    )
-    flow_source["investments"] = np.where(
-        flow_source["is_spending"]
-        & flow_source["category"].eq("Investments"),
-        flow_source["debit"],
-        0.0,
-    )
+    is_debit = flow_source["direction"].eq("debit")
+    is_investment = flow_source["category"].eq("Investments")
+    flow_source["eligible_credit"] = flow_source["credit"].fillna(0)
+    flow_source["eligible_debit"] = flow_source["debit"].where(is_debit & ~is_investment, 0.0)
+    flow_source["investments"] = flow_source["debit"].where(is_debit & is_investment, 0.0)
     period_flows = (
         flow_source.groupby("period", as_index=False)[
             ["eligible_credit", "eligible_debit", "investments"]

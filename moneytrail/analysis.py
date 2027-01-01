@@ -160,28 +160,16 @@ def category_spending_summary(transactions: pd.DataFrame) -> pd.DataFrame:
 def cash_flow_breakdown(transactions: pd.DataFrame) -> pd.DataFrame:
     """Compare credits, non-investment spending, and investment outflows."""
     normalized = normalize_analysis_transactions(transactions)
-    not_transfer = normalized["category"].ne("Self Transfer")
-    if "own_account_transfer" in normalized:
-        own_transfer = _boolean_column(
-            normalized["own_account_transfer"], "own_account_transfer"
-        )
-        not_transfer &= ~own_transfer
-    if "needs_review" in normalized:
-        not_transfer &= ~_boolean_column(
-            normalized["needs_review"], "needs_review"
-        )
-
-    credits = float(normalized.loc[not_transfer, "credit"].sum())
-    spending = normalized.loc[normalized["is_spending"]]
-    investment_mask = spending["category"].eq("Investments")
-    investment = float(spending.loc[investment_mask, "debit"].sum())
-    eligible_debits = float(spending["debit"].sum())
+    investment_rows = normalized["category"].eq("Investments")
+    credits = float(normalized["credit"].sum())
+    investment = float(normalized.loc[investment_rows, "debit"].sum())
+    other_debits = float(normalized.loc[~investment_rows, "debit"].sum())
     return pd.DataFrame(
         [
             {"flow": "Credits", "amount_inr": credits},
             {
                 "flow": "Debit spending (excluding investments)",
-                "amount_inr": eligible_debits - investment,
+                "amount_inr": other_debits,
             },
             {"flow": "Investments & savings", "amount_inr": investment},
         ]

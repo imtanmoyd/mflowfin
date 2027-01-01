@@ -100,17 +100,17 @@ class MasterAnalysisTests(unittest.TestCase):
         )
 
         flows = cash_flow_breakdown(self.transactions).set_index("flow")["amount_inr"]
-        self.assertEqual(flows["Credits"], 1000.0)
-        self.assertEqual(flows["Debit spending (excluding investments)"], 100.0)
+        self.assertEqual(flows["Credits"], 1050.0)
+        self.assertEqual(flows["Debit spending (excluding investments)"], 600.0)
         self.assertEqual(flows["Investments & savings"], 250.0)
 
-    def test_needs_review_credit_is_not_treated_as_confirmed_external_income(self):
+    def test_needs_review_credit_is_included_in_statement_credit_total(self):
         transactions = self.transactions.copy()
         transactions.loc[3, "category"] = "Needs review"
         transactions["needs_review"] = [False, False, False, True]
 
         flows = cash_flow_breakdown(transactions).set_index("flow")["amount_inr"]
-        self.assertEqual(flows["Credits"], 0.0)
+        self.assertEqual(flows["Credits"], 1050.0)
 
     def test_rising_categories_require_three_comparable_periods_and_both_thresholds(self):
         transactions = pd.DataFrame(

@@ -7,19 +7,15 @@ import json
 from pathlib import Path
 import unicodedata
 
-import joblib
 import pandas as pd
 
-from .categorize import CONFIDENCE_REVIEW_THRESHOLD, categorize_transactions
+from .categorize import CATEGORIES, categorize_transactions
 from .parser import StatementResult, parse_statement, statement_checks
 from .report import (
     sort_transactions_chronologically,
     write_result_files,
     write_sorted_transactions_csv,
 )
-from .train import CATEGORIES
-
-
 SUPPORTED_EXTENSIONS = {".csv", ".xls", ".xlsx", ".pdf"}
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -107,13 +103,6 @@ def sibling_statements(source: Path) -> list[Path]:
             path.suffix.lower(),
         ),
     )
-
-
-def add_model_categories(
-    transactions: pd.DataFrame,
-    model,
-) -> pd.DataFrame:
-    return categorize_transactions(transactions, model)
 
 
 def _month_to_date_total(
@@ -234,7 +223,7 @@ def _output_directory(
 
 def main() -> None:
     argument_parser = argparse.ArgumentParser(
-        description="Parse a statement, or categorize it with the trained MoneyTrail model."
+        description="Parse and categorize a bank statement with MoneyTrail rules."
     )
     argument_parser.add_argument(
         "--file",
@@ -243,18 +232,9 @@ def main() -> None:
         help="Statement file (.csv, .xls, .xlsx, or text-based .pdf).",
     )
     argument_parser.add_argument(
-        "--model",
-        type=Path,
-        default=PROJECT_ROOT / "models" / "indian-transaction-categorizer",
-        help=(
-            "Local SetFit model directory or joblib pipeline "
-            "(default: models/indian-transaction-categorizer)."
-        ),
-    )
-    argument_parser.add_argument(
         "--parse-only",
         action="store_true",
-        help="Export parsed transactions without requiring or using a trained model.",
+        help="Export parsed transactions without assigning categories or alerts.",
     )
     argument_parser.add_argument(
         "--output-dir",
@@ -275,29 +255,7 @@ def main() -> None:
         argument_parser.error(
             "Supported statement formats are CSV, XLS, XLSX, and text PDF."
         )
-    if not args.parse_only and not args.model.exists():
-        argument_parser.error(
-            f"Model not found: {args.model}. Train a local model or download the "
-            "configured SetFit model first."
-        )
     source = source.resolve()
-
-    if args.parse_only:
-        model = None
-    elif args.model.is_dir():
-        try:
-            from setfit import SetFitModel
-        except ImportError as error:
-            raise RuntimeError(
-                "SetFit is required to load this model. Install "
-                "requirements-setfit.txt first."
-            ) from error
-        model = SetFitModel.from_pretrained(
-            str(args.model),
-            local_files_only=True,
-        )
-    else:
-        model = joblib.load(args.model)
     primary = parse_statement(source)
     _print_parse_summary(source.suffix[1:], primary)
 
@@ -356,7 +314,7 @@ def main() -> None:
         alerts = []
         print("Parse-only mode: categories and category alerts were not generated.")
     else:
-        categorized = add_model_categories(primary.transactions, model)
+        categorized = categorize_transactions(primary.transactions)
         alerts = category_spending_alerts(categorized)
         alerted_categories = {alert["category"] for alert in alerts}
         categorized["category_alert"] = (
@@ -372,13 +330,8 @@ def main() -> None:
             f"{int(categorized['own_account_transfer'].sum())}."
         )
         print(f"Total eligible spending: Rs {spending['debit'].sum():,.2f}")
-        if "needs_review" in categorized:
-            review_count = int(categorized["needs_review"].sum())
-            print(
-                f"Transactions needing review (below "
-                f"{CONFIDENCE_REVIEW_THRESHOLD:.0%} confidence or ambiguous payee): "
-                f"{review_count} flagged for review."
-            )
+        review_count = int(categorized["needs_review"].sum())
+        print(f"Transactions marked for review: {review_count}.")
         if alerts:
             print("Categories above both alert thresholds:")
             for alert in alerts:

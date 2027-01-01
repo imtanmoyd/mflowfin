@@ -13,9 +13,9 @@ from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
+from moneytrail.categorize import categorize_transactions
 from moneytrail.parser import parse_statement, statement_checks
 from moneytrail.predict import (
-    add_model_categories,
     category_spending_alerts,
     dataset_fingerprint,
     dataset_similarity,
@@ -314,30 +314,25 @@ class StatementParserTests(unittest.TestCase):
                 ].tolist(),
             )
 
-    def test_fine_grained_predictions_map_to_moneytrail_categories(self):
+    def test_unknown_payee_defaults_to_miscellaneous(self):
         parsed = parse_statement(csv_statement(), filename="fixture.csv")
         transactions = parsed.transactions.copy()
         transactions.loc[0, "description"] = "UPI/DR/ACME123/REF123"
 
-        class FineGrainedModel:
-            def predict(self, texts):
-                labels = ["Groceries"] * len(texts)
-                return labels
-
-            def predict_proba(self, texts):
-                return [[0.9, 0.1] for _ in texts]
-
-        categorized = add_model_categories(
-            transactions,
-            FineGrainedModel(),
-        )
+        categorized = categorize_transactions(transactions)
 
         self.assertEqual(
             categorized["category"].tolist(),
-            ["Groceries", "Income", "Self Transfer"],
+            ["Miscellaneous", "Income", "Self Transfer"],
+        )
+        food_merchant_rows = transactions.copy()
+        food_merchant_rows.loc[0, "description"] = "UPI/DR/SWIGGY/ORDER"
+        self.assertEqual(
+            categorize_transactions(food_merchant_rows).loc[0, "category"],
+            "Food & Dining",
         )
 
-    def test_confident_transfer_is_excluded_but_low_confidence_stays_reviewable(self):
+    def test_unknown_transfer_payees_default_to_miscellaneous_spending(self):
         rows = [
             HEADER,
             ["05-01-2026", "", "UPI recipient one", "100.00", "", "900.00", "1"],
@@ -349,21 +344,12 @@ class StatementParserTests(unittest.TestCase):
             output.getvalue().encode("utf-8"), filename="transfers.csv"
         )
 
-        class ConfidenceModel:
-            def predict(self, _texts):
-                return ["Internal Transfer"] * len(_texts)
+        categorized = categorize_transactions(parsed.transactions)
 
-            def predict_proba(self, _texts):
-                probabilities = [[0.9, 0.1], [0.55, 0.45]]
-                return probabilities[: len(_texts)]
-
-        categorized = add_model_categories(parsed.transactions, ConfidenceModel())
-
-        self.assertTrue(bool(categorized.loc[0, "own_account_transfer"]))
-        self.assertFalse(bool(categorized.loc[0, "is_spending"]))
-        self.assertFalse(bool(categorized.loc[1, "own_account_transfer"]))
-        self.assertTrue(bool(categorized.loc[1, "is_spending"]))
-        self.assertTrue(bool(categorized.loc[1, "needs_review"]))
+        self.assertEqual(categorized["category"].tolist(), ["Miscellaneous"] * 2)
+        self.assertFalse(categorized["own_account_transfer"].any())
+        self.assertTrue(categorized["is_spending"].all())
+        self.assertFalse(categorized["needs_review"].any())
 
     def test_text_pdf_without_table_lines_uses_aligned_columns(self):
         output = io.BytesIO()

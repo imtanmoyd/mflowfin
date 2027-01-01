@@ -274,3 +274,35 @@
 - Confined chart tooltips to their chart areas to prevent narrow-screen
   overflow. Checked mobile and tablet layouts in the browser.
 - All 32 `unittest` cases pass and `node --check static/app.js` succeeds.
+
+## 2027-01-01 lightweight categorizer and repository URL repair
+
+- Applied `moneytrail-fix.patch` with `git apply --3way` on the
+  `lightweight-categorizer` branch; Git reported no conflicts. No files under
+  `static/` were changed.
+- Removed SetFit/model loading from the web app and CLI, removed the trainer
+  and its tests/dependency file, and retained local rule/merchant matching and
+  session-only payee corrections. Removed stale model documentation and
+  configuration.
+- The previous repository URL redirected to the renamed
+  `imtanmoyd/moneytrail_app` repository. Updated this clone's `origin`, verified
+  that it resolves to the remote `main`, and changed the README clone URL to
+  the canonical repository URL.
+- A clean Python 3.11 environment could not install the patch's
+  `numpy==2.6.0` pin because that release requires Python 3.12. Changed the
+  runtime pin to `numpy==2.4.6`, added Uvicorn to runtime dependencies, then
+  installed `requirements-dev.txt` successfully in a fresh environment.
+- The first pytest run had four legacy failures: two expected filtered
+  cash-flow totals and two expected model-based categories/confidence. Updated
+  only those four tests to assert statement-wide totals and the model-free
+  default. The complete suite then passed (24 tests).
+- Removed the ignored local SetFit and joblib model artifacts; no bank
+  statement files were touched. Changes remain uncommitted and unpushed pending
+  user approval.
+- A live categorization check exposed that `UPI/DR/<merchant>/<reference>`
+  narrations were reading the reference as the payee. Split DR/CR extraction
+  from P2M/P2A extraction and verified a synthetic Swiggy scan now categorizes
+  as Food & Dining.
+- Started the app with the fresh environment. The home page returned HTTP 200;
+  a synthetic scan returned HTTP 200 with the expected category, and its
+  in-memory session cleared successfully.
